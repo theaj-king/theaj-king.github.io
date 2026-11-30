@@ -1,0 +1,435 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>OMNI Alpha-Octane</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+/* Layout: a fixed fractal stage (shader + recursive logo) behind a single scrolling column. Scroll depth = chapter index. */
+:root{
+  --bg:#06040b; --fg:#f3f0f8; --muted:#a7a0b8; --panel:rgba(8,5,15,.86); --panel-2:rgba(255,255,255,.045);
+  --line:rgba(243,240,248,.16); --amber:#ffc94a; --ember:#ff7a33; --violet:#8b5cf6; --risk:#ff8f8f;
+  --display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font:400 16px/1.62 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+#bg,#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#bg{background:radial-gradient(circle at 70% 50%,#1b0a2e,#06040b 70%)}
+@media(max-width:999px){#fx{opacity:.5}#bg{opacity:.8}}
+main,header.bar{position:relative;z-index:2}
+header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:12px;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px))) 0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));background:linear-gradient(var(--bg),rgba(6,4,11,.6));border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+header.bar canvas{width:30px;height:30px;flex:none}
+.brand{font:500 13px var(--display);letter-spacing:.28em}
+.hud{margin-left:auto;font:400 11px var(--mono);color:var(--muted);text-align:right;letter-spacing:.04em}
+.hud b{color:var(--amber);font-weight:500}
+.col{width:min(100%,700px);min-width:0}
+.lvl{padding-block:72px}
+.hero{padding-block:56px 40px;min-height:78vh}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,32px);backdrop-filter:blur(6px)}
+.k{font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin:0 0 14px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.015em;line-height:1.08}
+h1{font-size:clamp(34px,6vw,60px);font-weight:700}
+h2{font-size:clamp(26px,4vw,38px);font-weight:650;margin-bottom:14px}
+h3{font-size:18px;font-weight:600;line-height:1.25}
+p{margin:0 0 14px}
+.lede{font-size:18px;color:#ddd7ea;max-width:60ch}
+.mark{font:500 clamp(40px,8vw,84px)/1 var(--display);letter-spacing:.22em;margin:0 0 18px;text-shadow:0 0 22px rgba(255,255,255,.55),0 0 60px rgba(139,92,246,.5)}
+.tag{font:400 12px var(--mono);color:var(--muted);letter-spacing:.06em;margin-bottom:22px}
+.chip{display:inline-block;font:500 10.5px var(--mono);padding:1px 7px;border-radius:99px;vertical-align:2px;margin-left:6px;white-space:nowrap}
+.c{background:var(--fg);color:#120a1e}
+.i{border:1px solid var(--violet);color:#c9b8ff}
+.q{border:1px dashed var(--risk);color:var(--risk)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font:400 12px var(--mono);color:var(--muted);margin:22px 0 0}
+.clocks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:26px 0 8px}
+.clk{border-top:2px solid var(--ember);padding-top:8px}
+.clk b{display:block;font:700 clamp(28px,5vw,44px)/1 var(--display);font-variant-numeric:tabular-nums;color:var(--fg)}
+.clk span{font:400 11px/1.4 var(--mono);color:var(--muted);display:block;margin-top:6px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:18px 0}
+.card{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.card .n{font:700 26px var(--display);line-height:1.1;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.card p{font-size:14px;color:#d3cce2;margin:6px 0 0}
+.card a,.reg a{color:var(--amber);text-decoration-thickness:1px;text-underline-offset:3px;font-size:12px;font-family:var(--mono)}
+.note{border-left:2px solid var(--amber);padding:2px 0 2px 14px;margin:18px 0;color:#e6e0f2}
+.note.risk{border-color:var(--risk)}
+.trl{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:12px 0 6px}
+.trl button{font:500 12px var(--mono);padding:10px 0;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.trl button.core{color:var(--fg);border-color:rgba(255,201,74,.45)}
+.trl button[aria-pressed=true]{background:var(--amber);color:#1a0f00;border-color:var(--amber)}
+.bars{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:6px 0 12px;font:400 11px var(--mono)}
+.bars div{padding:5px 8px;border-radius:5px;background:rgba(139,92,246,.22);border:1px solid rgba(139,92,246,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bars .core{background:rgba(255,122,51,.2);border-color:var(--ember)}
+input[type=range]{width:100%;accent-color:var(--amber);margin:6px 0 14px}
+label.f{display:block;font:400 12px var(--mono);color:var(--muted)}
+label.f b{color:var(--fg);font-weight:500}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:6px}
+.out .card .n{font-size:22px;color:var(--amber)}
+.out .card span{font:400 11px var(--mono);color:var(--muted)}
+.edge{display:block;width:100%;text-align:left;background:transparent;border:1px solid var(--line);color:var(--fg);padding:11px 14px;border-radius:8px;margin-bottom:8px;font:400 15px var(--body);cursor:pointer}
+.edge[aria-pressed=true]{border-color:var(--amber);background:rgba(255,201,74,.07)}
+.edge small{display:block;font:400 11px var(--mono);color:var(--muted);margin-top:2px}
+#edgeinfo{min-height:96px}
+.rt{display:grid;gap:10px;margin:14px 0}
+.rt div{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--panel-2)}
+.rt b{display:block;font:600 15px var(--display);margin-bottom:4px}
+.rt p{margin:0 0 4px;font-size:14px;color:#d8d1e6}
+.rt em{font:400 12px var(--mono);color:var(--amber);font-style:normal}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:14px 0}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:13px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fine{font:400 12px/1.6 var(--mono);color:var(--muted)}
+footer{padding-block:40px 80px}
+.scroll{font:400 12px var(--mono);color:var(--amber);letter-spacing:.1em;margin-top:30px}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+@media(max-width:560px){.clocks{grid-template-columns:1fr}.hud .full{display:none}}
+</style>
+
+<header class="bar">
+  <canvas id="mini" width="60" height="60" aria-hidden="true"></canvas>
+  <span class="brand">OMNI</span>
+  <div class="hud" aria-live="off"><span class="full">level </span><b id="hl">Origin</b> · Φ-depth <b id="hd">0.0</b></div>
+</header>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<main>
+<section class="lvl hero" data-depth data-name="Origin">
+  <div class="col">
+    <div class="mark">OMNI</div>
+    <div class="tag">ALPHA-OCTANE · DEEPTECH VENTURE STUDIO · TRL 3–7 · INDIA</div>
+    <h1>India funds the discovery and funds the scale. No one owns the crossing.</h1>
+    <p class="lede" style="margin-top:18px">In 2025 the Union Cabinet authorised ₹1,00,000 crore for research, development and innovation. The national research foundation targets ₹50,000 crore for 2023 to 2028. OMNI is a for-profit studio built to own the interval where a result becomes a company.</p>
+    <div class="clocks" aria-label="Verified policy clocks">
+      <div class="clk"><b id="k1">–</b><span>days since the RDI Scheme was approved, 1 Jul 2025<i class="chip c">C</i></span></div>
+      <div class="clk"><b id="k2">–</b><span>days since the ₹7,280 cr magnet scheme was approved, 26 Nov 2025<i class="chip c">C</i></span></div>
+      <div class="clk"><b id="k3">–</b><span id="k3l">days until China's suspended rare-earth controls can return, 10 Jan 2027<i class="chip c">C</i></span></div>
+    </div>
+    <p class="note">Capital is being authorised faster than projects are being made ready. <i class="chip i">I</i> The rest of this page tests that sentence, then tries to break it.</p>
+    <div class="legend"><span><i class="chip c">C</i> sourced, checked 25 Nov 2026</span><span><i class="chip i">I</i> inference or model output</span><span><i class="chip q">?</i> from our deck, source to attach</span></div>
+    <p class="fine" style="margin-top:14px">Not an offer or solicitation. OMNI Alpha-Octane is not a registered AIF. Registration as a SEBI Category II AIF is being pursued.</p>
+    <div class="scroll">SCROLL ↓ EACH LEVEL IS THE SAME GAP, ONE SCALE DOWN</div>
+  </div>
+</section>
+
+<section class="lvl" id="nation" data-depth data-name="Nation">
+  <div class="col panel">
+    <p class="k">Level 1 · Nation</p>
+    <h2>The state funds both ends of the pipeline.</h2>
+    <p>Public money is arriving as loans at the late end and as research grants at the early end. A lab result at TRL 3 cannot absorb a loan. A company at TRL 8 does not need a studio. The money is real. Its address is what is in question.</p>
+    <div class="grid3">
+      <div class="card"><div class="n">₹1,00,000 cr<i class="chip c">C</i></div><h3>RDI Scheme</h3><p>Approved 1 July 2025. A Special Purpose Fund inside ANRF funds second-level fund managers, mainly through long-term concessional loans. Equity is allowed, especially for startups. Aimed at higher TRL in strategic and sunrise sectors.</p><p><a href="https://www.pmindia.gov.in/en/news_updates/cabinet-approves-research-development-and-innovation-rdi-scheme-to-scale-up-research-development-and-innovation-in-strategic-and-sunrise-domains/?comment=disable" target="_blank" rel="noopener">PMO release ↗</a></p></div>
+      <div class="card"><div class="n">₹50,000 cr<i class="chip c">C</i></div><h3>ANRF target, 2023–28</h3><p>₹14,000 cr (28%) is exchequer support. ₹36,000 cr (72%) is to be mobilised from private, philanthropic, PSU and international sources. This is a target. It is not a balance.</p><p><a href="https://www.impriindia.com/insights/policy-update/anusandhan-national-research-foundation/" target="_blank" rel="noopener">IMPRI analysis ↗</a></p></div>
+      <div class="card"><div class="n">₹7,280 cr<i class="chip c">C</i></div><h3>Rare-earth magnet scheme</h3><p>Approved by the Cabinet on 26 November 2025 to build domestic permanent-magnet manufacturing and cut import dependence.</p><p><a href="https://www.newsonair.gov.in/cabinet-approves-rare-earth-magnet-manufacturing-scheme" target="_blank" rel="noopener">All India Radio ↗</a></p></div>
+    </div>
+    <h3 style="margin-top:26px">Where the studio plays</h3>
+    <p class="fine" style="margin:6px 0 0">Pick a readiness level. The core zone is TRL 3–7. Programs reach outward from it.</p>
+    <div class="trl" id="trl" role="group" aria-label="Technology readiness level"></div>
+    <div class="bars" aria-hidden="true">
+      <div class="core" style="grid-column:3/8;grid-row:1">Core capture zone 3–7</div>
+      <div style="grid-column:1/4;grid-row:2">EIR 0–3</div>
+      <div style="grid-column:2/6;grid-row:3">Studio Build 2–5</div>
+      <div style="grid-column:6/10;grid-row:4">Edge Sprints 6–9</div>
+    </div>
+    <div class="card" id="trlinfo" aria-live="polite"></div>
+    <p class="note risk">Where we could be wrong. The RDI Scheme targets higher TRL through second-level managers, and that channel may reach lower than its text says. ANRF's TRL range is not stated in the source we read. <i class="chip q">?</i> The test: the share of our pipeline already funded by RDI managers within 12 months of first contact. A high share means the gap is closing and the thesis is revised.</p>
+  </div>
+</section>
+
+<section class="lvl" id="institution" data-depth data-name="Institution">
+  <div class="col panel">
+    <p class="k">Level 2 · Institution</p>
+    <h2>A lab shows the same gap, one scale down.</h2>
+    <p>Discovery sits in a patent. Demand sits in a buyer. Between them is a pilot that neither side funds first. The studio treats that pilot as its unit of work.</p>
+    <div class="grid3">
+      <div class="card"><h3>T1 · Pre-startup science</h3><p>Results with no company yet. Entered through the Entrepreneur-in-Residence program.</p></div>
+      <div class="card"><h3>T2 · Boutique R&amp;Ds</h3><p>Small groups with a working prototype and no capital partner. The primary pipeline.</p></div>
+      <div class="card"><h3>T3 · Translational failures</h3><p>Ventures stalled between pilot and purchase order.</p></div>
+    </div>
+    <p>Access is the scarce input here, and capital is not. <i class="chip i">I</i> Research collaboration at IIT Madras Research Park gives bilateral-trust access to boutique groups that never enter an incubator and so never appear in standard VC databases.</p>
+    <p class="note risk">Disclosure. That access is also a conflict surface. The proposed design assigns related-party review to the Investment Committee with the founder recused. <i class="chip i">I</i></p>
+    <h3 style="margin-top:24px">Figures carried from the LP deck</h3>
+    <div class="grid3">
+      <div class="card"><div class="n">1,106<i class="chip q">?</i></div><p>IIT patents, FY24</p></div>
+      <div class="card"><div class="n">&lt;13%<i class="chip q">?</i></div><p>licensing rate on those patents</p></div>
+      <div class="card"><div class="n">1.59%<i class="chip q">?</i></div><p>of public R&amp;D commercialised; best CSIR labs 12.4%; 7–12 years lab to first product</p></div>
+    </div>
+    <p class="fine">Sources are attached before circulation. A figure that fails verification is removed. The thesis does not depend on any single one of them.</p>
+  </div>
+</section>
+
+<section class="lvl" id="studio" data-depth data-name="Studio">
+  <div class="col panel">
+    <p class="k">Level 3 · Studio</p>
+    <h2>Three programs and one rule for how capital steps up.</h2>
+    <div class="grid3">
+      <div class="card"><h3>Studio Build</h3><p>TRL 2–5. A prospective buyer funds the pilot. The studio converts the first equity cheque.</p></div>
+      <div class="card"><h3>Edge Sprints</h3><p>TRL 6–9. Paid translational services aligned to defence, space-adjacent and PSU mandates.</p></div>
+      <div class="card"><h3>EIR</h3><p>TRL 0–3. The studio defines the problem, then funds the founder before the company exists.</p></div>
+    </div>
+    <h3 style="margin-top:22px">Pool and cheque calculator <i class="chip i">I</i></h3>
+    <p class="fine">Proposed terms. Pool ₹10–25 cr. Allocation 72.5% ventures, 12.5% follow-on, 10% operations, 5% compliance.</p>
+    <label class="f" for="pool">Studio pool <b id="pv">₹16.18 cr</b></label>
+    <input id="pool" type="range" min="10" max="25" step="0.01" value="16.18">
+    <label class="f" for="chq">First cheque <b id="cv">₹50 L</b></label>
+    <input id="chq" type="range" min="25" max="75" step="5" value="50">
+    <div class="out" id="pout"></div>
+    <div class="note" style="margin-top:18px"><b>On Φ.</b> The golden ratio is a convention here. Each follow-on rung is 1.618 times the one before, because a fixed ratio makes the follow-on rule mechanical and auditable. No claim is made that the golden ratio causes returns. Replace it with 1.5 or 2 and the thesis is unchanged. <i class="chip i">I</i></div>
+  </div>
+</section>
+
+<section class="lvl" id="venture" data-depth data-name="Venture">
+  <div class="col panel">
+    <p class="k">Level 4 · Venture</p>
+    <h2>Two live deals. Judge them on the bear case first.</h2>
+    <div class="grid3">
+      <div class="card"><h3>DOTSIN.AI</h3><p class="fine" style="margin:4px 0 8px">Behavioural AI · TRL 5–6</p><p>A large behavioural model across genomic, neuro and behavioural signals. School pilots with early revenue. Both are company claims. <i class="chip q">?</i></p><p>Proposed entry: $1M at $12.5M post-money, which is 8.0% by arithmetic. <i class="chip i">I</i></p></div>
+      <div class="card"><h3>BAX-bot.com</h3><p class="fine" style="margin:4px 0 8px">Bio × AI · protein rare-earth extraction · TRL 1–3</p><p>Lanmodulin-class proteins bind rare earths with picomolar affinity and high selectivity over calcium. <i class="chip c">C</i> The exact ratio is cited from the primary paper before circulation. <i class="chip q">?</i></p><p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9988556" target="_blank" rel="noopener">Peer-reviewed source ↗</a></p></div>
+    </div>
+    <h3>BAX-bot scenario IRR, from the memo model <i class="chip i">I</i></h3>
+    <div class="out">
+      <div class="card"><div class="n">5.7%</div><span>Bear</span></div>
+      <div class="card"><div class="n">30.4%</div><span>Base</span></div>
+      <div class="card"><div class="n">162%</div><span>Bull</span></div>
+    </div>
+    <p class="fine" style="margin-top:8px">The bull case is a ceiling and not an expectation. Assumptions go to qualified readers on request.</p>
+    <h3 style="margin-top:22px">Why the rare-earth clock matters</h3>
+    <p>China's April 2025 licensing on seven medium and heavy rare earths remains in force. <i class="chip c">C</i> The October 2025 package, which widened controls to 12 of the 17 elements, was suspended for a year. On 9 November 2026 the suspension was extended to 10 January 2027. <i class="chip c">C</i> <a href="https://source.benchmarkminerals.com/article/china-extends-pause-on-rare-earth-and-battery-export-controls-until-2027" target="_blank" rel="noopener" style="color:var(--amber)">Benchmark Minerals ↗</a></p>
+    <p class="note risk">The scientific question is scale. Moving from dilute lab solutions to a plant is the whole bet, and at TRL 1–3 it is unanswered. The first cheque is sized to buy that answer and nothing more. <i class="chip i">I</i></p>
+  </div>
+</section>
+
+<section class="lvl" id="edges" data-depth data-name="Edges">
+  <div class="col panel">
+    <p class="k">Level 5 · Edges</p>
+    <h2>Most investors fund the node. The studio looks at the edge.</h2>
+    <p>Across 17.9 million papers, work that rests on conventional prior knowledge while adding a few unusual pairings was twice as likely to be highly cited. <i class="chip c">C</i> <a href="https://www.kellogg.northwestern.edu/academics-research/research/detail/2013/atypical-combinations-and-scientific-impact/" target="_blank" rel="noopener" style="color:var(--amber);font-family:var(--mono);font-size:12px">Uzzi et al., Science 2013 ↗</a></p>
+    <p class="fine">That is evidence about papers. It is used here as a sourcing heuristic and not as evidence of venture returns. <i class="chip i">I</i></p>
+    <div id="edges" role="group" aria-label="Six convergence edges"></div>
+    <div class="card" id="edgeinfo" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="lvl" id="test" data-depth data-name="The test">
+  <div class="col panel">
+    <p class="k">Level 6 · The test</p>
+    <h2>Every claim here has a way to fail.</h2>
+    <h3>Power-law reality check <i class="chip i">I</i></h3>
+    <p class="fine">With a small cohort, an outlier is likely but not certain. The page does not assert the hit rate. Cohort I measures it.</p>
+    <label class="f" for="pn">Ventures in cohort <b id="pnv">10</b></label>
+    <input id="pn" type="range" min="6" max="12" step="1" value="10">
+    <label class="f" for="pp">Chance any one venture becomes an outlier <b id="ppv">5%</b></label>
+    <input id="pp" type="range" min="2" max="20" step="1" value="5">
+    <div class="out" id="plout"></div>
+    <h3 style="margin-top:26px">The hardest objections, answered</h3>
+    <div class="rt">
+      <div><b>"Φ is numerology."</b><p>Agreed that it would be if it carried the argument. It is a sizing convention. Remove it and nothing else on this page changes.</p><em>Kill test: none needed. It is not a claim.</em></div>
+      <div><b>"The RDI Scheme is closing your gap."</b><p>It may be. It lends through second-level managers to projects that can service a loan. Those managers can also be co-investors.</p><em>Kill test: pipeline share already funded within 12 months.</em></div>
+      <div><b>"Your pipeline is not proprietary."</b><p>Park access is not exclusive by contract. The claim is that it is unseen by databases.</p><em>Kill test: share of deals no other investor had seen.</em></div>
+      <div><b>"Six to twelve companies cannot capture a power law."</b><p>Correct that odds are modest. See the calculator above. The structure caps downside with small cheques and routes later rungs to co-investors.</p><em>Kill test: realised outlier rate after four cycles.</em></div>
+      <div><b>"Pooling capital before AIF registration is a regulatory problem."</b><p>It can be. Status: Category II registration is being pursued. This page makes no offer. Any pre-registration structure needs counsel's written opinion, attached before circulation.</p><em>Kill test: opinion not obtained, no capital is accepted.</em></div>
+      <div><b>"Single operator, key-person risk."</b><p>True today. Governance sits above and fractional hires follow first close.</p><em>Kill test: hires not made within two quarters of close.</em></div>
+      <div><b>"Duration will not compress."</b><p>No compression factor is claimed. The measure is median TRL gain per portfolio-year against baseline.</p><em>Kill test: no gain after four cycles.</em></div>
+      <div><b>"A protein that works in a flask is not a mine."</b><p>Agreed. That is why the first cheque is small and scale-up cost per kilogram against solvent extraction is the milestone.</p><em>Kill test: no cost path at pilot scale.</em></div>
+    </div>
+  </div>
+</section>
+
+<section class="lvl" id="ask" data-depth data-name="The ask">
+  <div class="col panel">
+    <p class="k">Level 7 · The ask</p>
+    <h2>Governance above, one operator in the middle, fractional hires below.</h2>
+    <div class="grid3">
+      <div class="card"><h3>Strategic LPs</h3><p>Capital and governance. First look at deals and voting rights.</p></div>
+      <div class="card"><h3>Advisory committee</h3><p>Science and legal diligence. Curates inbound collaborators.</p></div>
+      <div class="card"><h3>Investment committee</h3><p>Evaluates named deals and co-invests alongside the studio.</p></div>
+    </div>
+    <p><b>Theajeshvar S, Director.</b> BS-MS Physics, IISER Kolkata. Research collaboration at IIT Madras Research Park. Previously VC Analyst Fellow, The VC Fellowship. Prior venture: Zoop, wound down.</p>
+    <h3 style="margin-top:24px">Claims register</h3>
+    <div class="tw reg"><table>
+      <thead><tr><th>Claim</th><th>Mark</th><th>Source</th></tr></thead>
+      <tbody>
+      <tr><td>RDI Scheme ₹1,00,000 cr, approved 1 Jul 2025, concessional loans via second-level managers</td><td><i class="chip c">C</i></td><td><a href="https://www.pmindia.gov.in/en/news_updates/cabinet-approves-research-development-and-innovation-rdi-scheme-to-scale-up-research-development-and-innovation-in-strategic-and-sunrise-domains/?comment=disable" target="_blank" rel="noopener">PMO ↗</a></td></tr>
+      <tr><td>ANRF ₹50,000 cr target 2023–28, of which ₹14,000 cr exchequer</td><td><i class="chip c">C</i></td><td><a href="https://www.impriindia.com/insights/policy-update/anusandhan-national-research-foundation/" target="_blank" rel="noopener">IMPRI ↗</a></td></tr>
+      <tr><td>Magnet scheme ₹7,280 cr, approved 26 Nov 2025</td><td><i class="chip c">C</i></td><td><a href="https://www.newsonair.gov.in/cabinet-approves-rare-earth-magnet-manufacturing-scheme" target="_blank" rel="noopener">AIR ↗</a></td></tr>
+      <tr><td>17.9 million papers, twice as likely highly cited</td><td><i class="chip c">C</i></td><td><a href="https://www.kellogg.northwestern.edu/academics-research/research/detail/2013/atypical-combinations-and-scientific-impact/" target="_blank" rel="noopener">Kellogg ↗</a></td></tr>
+      <tr><td>Lanmodulin: picomolar affinity, high selectivity over Ca²⁺</td><td><i class="chip c">C</i></td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9988556" target="_blank" rel="noopener">PMC ↗</a></td></tr>
+      <tr><td>China: 7-element licensing since Apr 2025; Oct 2025 package suspended, extended 9 Nov 2026 to 10 Jan 2027</td><td><i class="chip c">C</i></td><td><a href="https://source.benchmarkminerals.com/article/china-extends-pause-on-rare-earth-and-battery-export-controls-until-2027" target="_blank" rel="noopener">Benchmark ↗</a> <a href="https://rareearthdirectory.com/policy/china-export-controls-timeline/" target="_blank" rel="noopener">Timeline ↗</a></td></tr>
+      <tr><td>Allocation split, cheque ladder, BAX-bot IRR scenarios, DOTSIN 8.0% entry</td><td><i class="chip i">I</i></td><td>Model and proposed terms</td></tr>
+      <tr><td>1,106 patents, &lt;13% licensing, 1.59%, 12.4%, 7–12 years, ₹1.5 lakh cr deployed</td><td><i class="chip q">?</i></td><td>LP deck, source to attach</td></tr>
+      <tr><td>DOTSIN traction and model claims; exact lanmodulin ratio</td><td><i class="chip q">?</i></td><td>Company and primary paper</td></tr>
+      </tbody></table></div>
+    <h3>What to ask for</h3>
+    <p>The memo. A 20-minute walkthrough with the Director. The data room with model assumptions, source files and counsel's opinion. Reach the founder through whoever sent you this page.</p>
+  </div>
+</section>
+
+<footer class="col">
+  <p class="fine">OMNI Alpha-Octane. Not an offer or solicitation of any kind. Not a registered AIF; registration as a SEBI Category II AIF is being pursued. Forward-looking figures are model outputs and may be wrong. Figures marked ? are unverified. Checked 25 November 2026.</p>
+</footer>
+</main>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const PHI=(1+Math.sqrt(5))/2, GA=Math.PI*2*(1-1/PHI), STEP=Math.pow(PHI,-3);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fx=$('#fx'), ctx=fx.getContext('2d');
+let W=0,H=0,DPR=1,cx=0,cy=0,Rb=200;
+
+function logo(c,R,glow){
+  const dx=.5, dy=-.8660254, lw=R*.07, gap=R*.085, BIG=6, L=1.55*R;
+  const base=c.globalAlpha, passes=glow?[[3.4,.09],[1,1]]:[[1,1]];
+  for(const [m,al] of passes){
+    c.globalAlpha=base*al; c.lineWidth=lw*m; c.lineJoin='miter'; c.lineCap='butt';
+    for(const side of [-1,1]){
+      c.save(); c.beginPath(); c.rotate(-Math.PI/3);
+      if(side<0) c.rect(-BIG*R,-BIG*R,2*BIG*R,BIG*R-gap); else c.rect(-BIG*R,gap,2*BIG*R,BIG*R);
+      c.rotate(Math.PI/3); c.clip();
+      c.strokeStyle=side<0?'#ffffff':'#d9d3e8';
+      c.beginPath();
+      for(let i=0;i<6;i++){const a=i*Math.PI/3,x=R*Math.cos(a),y=R*Math.sin(a); i?c.lineTo(x,y):c.moveTo(x,y);}
+      c.closePath(); c.stroke();
+      c.beginPath(); c.arc(side*.12*R,side*.16*R,.5*R,0,Math.PI*2); c.stroke();
+      c.restore();
+    }
+    const g=c.createLinearGradient(-dx*L,-dy*L,dx*L,dy*L);
+    g.addColorStop(0,'#ffd34d'); g.addColorStop(1,'#ff7a33');
+    c.strokeStyle=g; c.lineCap='round'; c.lineJoin='round'; c.lineWidth=lw*.95*m;
+    c.beginPath(); c.moveTo(-dx*L,-dy*L); c.lineTo(dx*L,dy*L);
+    for(const s of [1,-1]){
+      const tx=s*dx*L, ty=s*dy*L;
+      for(const a of [.5,-.5]){
+        const bx=-s*dx, by=-s*dy, rx=bx*Math.cos(a)-by*Math.sin(a), ry=bx*Math.sin(a)+by*Math.cos(a);
+        c.moveTo(tx,ty); c.lineTo(tx+rx*.26*R,ty+ry*.26*R);
+      }
+    }
+    c.stroke();
+  }
+  c.globalAlpha=base;
+}
+
+function size(){
+  DPR=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight;
+  fx.width=W*DPR; fx.height=H*DPR;
+  const wide=W>=1000; cx=wide?W*.74:W*.5; cy=wide?H*.5:H*.4; Rb=Math.min(wide?W*.19:W*.3,H*.33);
+  glResize();
+}
+function draw(d){
+  ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,W,H);
+  const k0=Math.floor(d)-1;
+  for(let k=k0;k<=k0+8;k++){
+    const e=k-d, R=Rb*Math.pow(STEP,e);
+    if(R<1.6) break;
+    const a=e<0?Math.max(0,1+e*.85):1;
+    if(a<=0) continue;
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(GA*e); ctx.globalAlpha=a; logo(ctx,R,true); ctx.restore();
+  }
+}
+
+const bg=$('#bg'); let gl=null,U={};
+try{
+  gl=bg.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'});
+  if(gl){
+    const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+    const fs=`precision highp float;uniform vec2 res;uniform float d;
+void main(){
+  vec2 uv=(gl_FragCoord.xy-.5*res)/res.y;
+  float r=d*2.3999632; mat2 m=mat2(cos(r),-sin(r),sin(r),cos(r)); uv=m*uv;
+  float a=.55+d*.33; vec2 c=.7885*vec2(cos(a),sin(a));
+  vec2 z=uv*(1.7+.12*sin(d)); float n=0.;
+  for(int i=0;i<64;i++){ if(dot(z,z)>16.) break; z=vec2(z.x*z.x-z.y*z.y,2.*z.x*z.y)+c; n+=1.; }
+  float v=0.; if(n<63.){ v=1.-exp(-(n-log2(max(1.,log2(dot(z,z)))))*.11); }
+  vec3 col=mix(vec3(.02,0.,.06),vec3(.30,.05,.42),smoothstep(0.,.55,v));
+  col=mix(col,vec3(1.,.42,.12),smoothstep(.62,1.,v)*.85);
+  col*=.62*(1.-.55*dot(uv,uv));
+  gl_FragColor=vec4(col,1.);
+}`;
+    const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error('shader');return o;};
+    const pr=gl.createProgram(); gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs)); gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(pr); gl.useProgram(pr);
+    const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(pr,'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    U.res=gl.getUniformLocation(pr,'res'); U.d=gl.getUniformLocation(pr,'d');
+  }
+}catch(e){gl=null;}
+function glResize(){ if(!gl) return; bg.width=Math.max(2,Math.round(W*.5)); bg.height=Math.max(2,Math.round(H*.5)); gl.viewport(0,0,bg.width,bg.height); }
+function glDraw(d){ if(!gl) return; gl.uniform2f(U.res,bg.width,bg.height); gl.uniform1f(U.d,d); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
+
+const secs=[...document.querySelectorAll('[data-depth]')], names=secs.map(s=>s.dataset.name);
+function targetDepth(){
+  const y=scrollY+innerHeight*.45; let d=0;
+  secs.forEach((s,i)=>{const r=s.getBoundingClientRect(), top=r.top+scrollY; if(y>=top) d=i+Math.min(1,(y-top)/Math.max(1,r.height));});
+  return d;
+}
+const hl=$('#hl'), hd=$('#hd');
+let cur=0,tgt=0,raf=0;
+function frame(){
+  raf=0; cur=RM?tgt:cur+(tgt-cur)*.14; if(Math.abs(tgt-cur)<.0005) cur=tgt;
+  draw(cur); glDraw(cur);
+  hl.textContent=names[Math.min(names.length-1,Math.floor(cur+.5))]; hd.textContent=cur.toFixed(1);
+  if(cur!==tgt) raf=requestAnimationFrame(frame);
+}
+function kick(){ tgt=targetDepth(); if(!raf) raf=requestAnimationFrame(frame); }
+addEventListener('scroll',kick,{passive:true});
+addEventListener('resize',()=>{size();kick();});
+size(); tgt=targetDepth(); cur=RM?tgt:tgt+.9; frame();
+
+const mc=$('#mini').getContext('2d'); mc.translate(30,30); logo(mc,17,false);
+
+const day=864e5, now=new Date(), T=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+const since=(y,m,d)=>Math.round((T-Date.UTC(y,m-1,d))/day);
+$('#k1').textContent=since(2025,7,1).toLocaleString('en-IN');
+$('#k2').textContent=since(2025,11,26).toLocaleString('en-IN');
+const left=-since(2027,1,10);
+if(left>=0){$('#k3').textContent=left.toLocaleString('en-IN');} else {$('#k3').textContent=Math.abs(left).toLocaleString('en-IN'); $('#k3l').innerHTML='days since the extended suspension ended, 10 Jan 2027. Check current status.<i class="chip q">?</i>';}
+
+const TRL=['Basic principles observed','Technology concept formulated','Experimental proof of concept','Validated in the laboratory','Validated in a relevant environment','Demonstrated in a relevant environment','Prototype demonstrated in an operational environment','System complete and qualified','Proven in an operational environment'];
+const prog=n=>{const p=[];if(n<=3)p.push('EIR (0–3)');if(n>=2&&n<=5)p.push('Studio Build (2–5)');if(n>=6)p.push('Edge Sprints (6–9)');return p.join(' and ');};
+const tr=$('#trl'), ti=$('#trlinfo'); let sel=5;
+function showTRL(){
+  [...tr.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i+1===sel)));
+  const core=sel>=3&&sel<=7;
+  ti.innerHTML=`<h3>TRL ${sel} · ${TRL[sel-1]}</h3><p>${core?'Inside the core capture zone.':'Outside the core zone. Reached through a program, not the core thesis.'} Active here: ${prog(sel)}.</p>`;
+}
+for(let i=1;i<=9;i++){const b=document.createElement('button');b.type='button';b.textContent=i;b.setAttribute('aria-label','TRL '+i);if(i>=3&&i<=7)b.className='core';b.onclick=()=>{sel=i;showTRL();};tr.appendChild(b);}
+showTRL();
+
+const pool=$('#pool'), chq=$('#chq'), po=$('#pout');
+function calc(){
+  const p=+pool.value, c=+chq.value, v=p*.725, f=p*.125, o=p*.10, k=p*.05;
+  $('#pv').textContent='₹'+p.toFixed(2)+' cr'; $('#cv').textContent='₹'+c+' L';
+  const r=[0,1,2,3].map(i=>c*Math.pow(PHI,i)), n=Math.floor(v*100/c), f2=Math.floor(f*100/r[1]);
+  po.innerHTML=[
+    ['₹'+v.toFixed(2)+' cr','Venture funding, 72.5%'],['₹'+f.toFixed(2)+' cr','Follow-on reserve, 12.5%'],['₹'+o.toFixed(2)+' cr','Operations, 10%'],['₹'+k.toFixed(2)+' cr','Compliance, 5%'],
+    [String(n),'First cheques the venture bucket covers (cohort target 6–12)'],
+    [r.map(x=>x.toFixed(0)).join(' · ')+' L','Cheque ladder, four rungs at ×1.618'],
+    [String(f2),'Second rungs the reserve can fund; later rungs go to co-investors']
+  ].map(a=>`<div class="card"><div class="n">${a[0]}</div><span>${a[1]}</span></div>`).join('');
+}
+pool.oninput=calc; chq.oninput=calc; calc();
+
+const pn=$('#pn'), pp=$('#pp'), pl=$('#plout');
+function pw(){
+  const n=+pn.value, p=+pp.value/100, hit=1-Math.pow(1-p,n);
+  $('#pnv').textContent=n; $('#ppv').textContent=pp.value+'%';
+  pl.innerHTML=[[(hit*100).toFixed(0)+'%','Chance of at least one outlier'],[((1-hit)*100).toFixed(0)+'%','Chance of none'],[(n*p).toFixed(2),'Expected outliers']].map(a=>`<div class="card"><div class="n">${a[0]}</div><span>${a[1]}</span></div>`).join('');
+}
+pn.oninput=pw; pp.oninput=pw; pw();
+
+const E=[
+ ['Foundational AI × human behaviour','Dotsin.ai','Causal models of people that go beyond text. Live deal at TRL 5–6.'],
+ ['Molecular simulation × novel materials','BAX-bot.com','AI and quantum-assisted discovery of separations. Live deal at TRL 1–3.'],
+ ['Biotech × robotics','BAX-bot.com','Biological extraction rigs run by autonomous systems.'],
+ ['Quantum × machine learning','Thesis only','High-dimensional optimisation. No deal yet.'],
+ ['Lab automation × agentic discovery','Thesis only','Robotic screening paired with exploratory AI. No deal yet.'],
+ ['Spacetech × others','Thesis only','Space weather, microgravity manufacturing, orbital sensing. No deal yet.']
+];
+const eb=$('#edges'), ei=$('#edgeinfo');
+function showEdge(i){[...eb.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));ei.innerHTML=`<h3>${E[i][0]}</h3><p>${E[i][2]}</p><p class="fine">${E[i][1]==='Thesis only'?'Thesis only. No capital deployed.':'Live deal: '+E[i][1]}</p>`;}
+E.forEach((e,i)=>{const b=document.createElement('button');b.type='button';b.className='edge';b.innerHTML=`${e[0]}<small>${e[1]}</small>`;b.onclick=()=>showEdge(i);eb.appendChild(b);});
+showEdge(0);
+})();
+</script>
+
+</body></html>
